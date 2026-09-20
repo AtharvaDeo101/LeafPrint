@@ -165,6 +165,37 @@ image the segmenter cannot find a leaf in returns 422; one the novelty guard
 rejects returns 200 with measurements but no species.
 
 
+## Layout
+
+```
+src/cv/                 Segmentation and descriptor extraction — no web, no ML
+  preprocessing.py      Resize to the working frame, colour conversions
+  segmentation.py       Lab-a*/ExG thresholding, petiole removal, rotation
+  pipeline.py           Runs the four stages, returns mask + contour + stage images
+  features/             One module per descriptor family (geometric, fourier,
+                        moments, texture, margin, veins, color)
+src/training/
+  extract_dataset.py    Whole dataset -> data/processed/features_v1.csv
+  train.py              Fits SVM + RF, calibrates the novelty threshold,
+                        writes artifacts/*_bundle.joblib
+backend/app/
+  main.py, config.py    App wiring, .env settings
+  routers/              analyze, history, models, species, health
+  services/             analysis.py (pipeline -> DB record), registry.py (bundle
+                        loading, to_vector, novelty check), storage.py (images)
+  data/species.json     32 species: name, family, margin_type
+frontend/
+  app/page.tsx          The single page
+  components/           hero, leaf-trace, specimen-sheet, method, footer
+  components/ui/        shadcn primitives, unmodified
+  lib/api.ts            Every backend call
+```
+
+Gitignored and absent from a fresh clone: `archive/` (the Flavia dataset),
+`data/processed/` (extracted features), `artifacts/` (trained bundles),
+`storage/` (SQLite DB and uploaded images), `.env`.
+
+
 ## Notes
 
 - Species names and their file ranges come from the
