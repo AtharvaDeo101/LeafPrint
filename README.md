@@ -143,6 +143,28 @@ the training step above.
 
 
 
+## API
+
+All under `/api`, interactive docs at `/docs`.
+
+| Method | Path | Does |
+|--------|------|------|
+| `POST` | `/analyze` | Classify one image. `?model=svm\|rf`, `?top_k=5`. Returns prediction, top-k, features and stage image URLs |
+| `POST` | `/segment` | Stage images only, no classification — powers the pipeline viewer |
+| `POST` | `/features` | The 155 descriptors only |
+| `POST` | `/batch` | Up to 25 images; per-file errors come back in `errors` rather than failing the request |
+| `GET` | `/history` | Past analyses, `?limit=20&offset=0` |
+| `GET`/`DELETE` | `/history/{id}` | One analysis, or remove it and its stored images |
+| `GET` | `/models` | Loaded bundles and their classes |
+| `POST` | `/models/reload` | Re-read `artifacts/` without restarting |
+| `GET` | `/species` | The 32 species; `/species/{id}` for one |
+| `GET` | `/health` | Liveness plus which models are loaded |
+
+Uploads must be JPEG, PNG, BMP, TIFF or WebP and under `MAX_UPLOAD_MB`. An
+image the segmenter cannot find a leaf in returns 422; one the novelty guard
+rejects returns 200 with measurements but no species.
+
+
 ## Notes
 
 - Species names and their file ranges come from the

@@ -17,15 +17,7 @@ from sklearn.svm import SVC
 
 NON_FEATURE_COLS = ("image_id", "label", "margin_type", "seg_method")
 
-# How much further than a typical reference leaf a specimen may sit before it
-# is called off-collection.
-#
-# Measured on this dataset: held-out leaves reach 21.8, a stylised leaf icon
-# scores 29.7, and non-leaf shapes (star, mug, hand, text) land at 59-82. 1.3
-# puts the line at ~26 — clear of every real leaf, below the icon.
-#
-# Calibrated against Flavia's clean scans. A real photograph on a busy
-# background scores higher, so raise this if genuine leaves get turned away.
+
 NOVELTY_SLACK = 1.3
 
 
@@ -54,13 +46,6 @@ def main() -> int:
     scaler = StandardScaler().fit(X_tr)
     X_tr_s, X_te_s = scaler.transform(X_tr), scaler.transform(X_te)
 
-    # Novelty guard. A 32-class model always returns one of its 32 classes, so
-    # a photo of anything at all gets named a species. Measure how far a
-    # specimen sits from the nearest reference leaf and refuse to guess when
-    # it is further than any real leaf ever is.
-    #
-    # Calibrated on the training set's own nearest-neighbour distances
-    # (excluding self), so no held-out data leaks into the threshold.
     nn = NearestNeighbors(n_neighbors=2).fit(X_tr_s)
     train_nn = nn.kneighbors(X_tr_s)[0][:, 1]
     threshold = float(np.quantile(train_nn, 0.99) * NOVELTY_SLACK)
@@ -99,8 +84,7 @@ def main() -> int:
         print(f"{fname}: acc={metrics['accuracy']:.3f} "
               f"macro_f1={metrics['macro_f1']:.3f}")
 
-        # Round-trip through the loader the API actually uses: catches a
-        # feature-order or classes mismatch here instead of at inference.
+
         from backend.app.services.registry import LoadedModel
         loaded = LoadedModel(fname, "classical", joblib.load(args.out / fname))
         top = loaded.predict(dict(zip(feature_names, X_te[0])), top_k=1)
