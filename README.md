@@ -207,4 +207,4 @@ Gitignored and absent from a fresh clone: `archive/` (the Flavia dataset),
   images 1552–1616, label 9 is 1438–1496. Don't assume a monotonic mapping.
 - `to_vector` reorders features by the names saved in the bundle rather than by
   dict order. That is what stops a silent accuracy collapse when the pipeline
-  gains a new descriptor.
+  gains a new descriptor
