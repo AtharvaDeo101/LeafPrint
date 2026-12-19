@@ -162,7 +162,7 @@ All under `/api`, interactive docs at `/docs`.
 
 Uploads must be JPEG, PNG, BMP, TIFF or WebP and under `MAX_UPLOAD_MB`. An
 image the segmenter cannot find a leaf in returns 422; one the novelty guard
-rejects returns 200 with measurements but no species.
+rejects returns 200 with measurements but no species
 
 
 ## Layout
